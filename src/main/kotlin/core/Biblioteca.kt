@@ -1,7 +1,7 @@
 package core
 
-import models.Lector
 import models.Llibre
+import models.Persona
 
 /**
  * Classe que gestiona el catàleg de llibres i els lectors registrats.
@@ -16,12 +16,18 @@ class Biblioteca {
     /**
      * Lectors registrats a la biblioteca.
      */
-    val lectors: MutableList<Lector> = mutableListOf()
+    val lectors: MutableList<Persona.Lector> = mutableListOf()
 
     /**
      * Afegeix un llibre al catàleg.
      */
     fun afegirLlibre(llib: Llibre) {
+        for (x in cataleg) {
+            if (llib.id == x.id){
+                println("El llibre té un identificador repetit amb un altre!")
+                return
+            }
+        }
         cataleg.add(llib)
         println("Afegit al catàleg: ${llib.info()}")
     }
@@ -29,18 +35,25 @@ class Biblioteca {
     /**
      * Registra un lector a la biblioteca.
      */
-    fun registrarLector(lector: Lector) {
+    fun registrarLector(lector: Persona.Lector) {
+        for (x in lectors){
+            if (lector.id == x.id){
+                println("El lector no pot tenir el mateix ID que un altre lector.")
+                return
+            }
+        }
         lectors.add(lector)
-        println("Lector registrat: ${lector.nom}")
+        println("Lector registrat: ${lector.nom} amb ID ${lector.id}")
     }
 
     /**
      * Mostra només els llibres que NO estan prestats.
      */
-    fun llistarDisponibles() {
+    fun llistarDisponibles(): Unit {
         val disponibles = cataleg.filter { it.disponible }
         if (disponibles.isEmpty()) {
             println("No hi ha llibres disponibles ara mateix.")
+            return
         } else {
             println("Llibres disponibles al catàleg:")
             disponibles.forEach { llibre ->

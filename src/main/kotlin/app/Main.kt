@@ -2,11 +2,12 @@ package app
 
 import core.Biblioteca
 import models.Llibre
-import models.Lector
+import models.Persona
 import utils.Utils
 fun mostrarMenu() {
     println(
         """
+        
         -------------------------------
         GESTIÓ DE BIBLIOTECA
         -------------------------------
@@ -25,34 +26,77 @@ fun mostrarMenu() {
 fun registrarLlibre(biblioteca: Biblioteca) {
     print("Títol: ")
     val titol = readln()
+
+    if (titol.isEmpty()) {
+        println("El títol no pot ser buit.")
+        return
+    }
+
     print("Autor: ")
     val autor = readln()
-    val llibre = Llibre(titol, autor)
+
+    if (autor.isEmpty()) {
+        println("L'autor no pot ser buit.")
+        return
+    }
+
+    // Pregunta el ISBN del Llibre
+    print("ISBN: ")
+    val isbn = readln()
+
+    if (isbn.isEmpty()) {
+        println("El ISBN no pot ser buit.")
+        return
+    }
+
+    // Aplica el ISBN del llibre en la creació de l'objecte del Llibre
+    val llibre = Llibre(isbn , titol, autor)
+
     biblioteca.afegirLlibre(llibre)
-    println("Llibre registrat correctament.")
 }
 
 fun registrarLector(biblioteca: Biblioteca) {
     print("Nom del lector: ")
     val nom = readln()
 
-    val lector = Lector(nom)
-    biblioteca.registrarLector(lector)
+    if (nom.isEmpty()) {
+        println("Has d'afegir un nom al lector.")
+        return
+    }
 
-    println("Lector registrat correctament.")
+    // Creació d'objecte estàtic per generar un ID de persona
+    val id = Persona.generarId()
+
+    // Creació d'objecte de Lector
+    val lector = Persona.Lector(id, nom)
+
+    biblioteca.registrarLector(lector)
 }
 
 fun prestarLlibre(biblioteca: Biblioteca) {
     println("Seguidament es mostren els llibres disponibles.")
     biblioteca.llistarDisponibles()
     println()
-    print("Títol del llibre: ")
-    val titol = readln()
 
-    val llibre = biblioteca.cataleg.find { it.titol.equals(titol, ignoreCase = true) }
+    // Demana l'ID del Llibre
+    print("ID del llibre: ")
+    val idLlibre = readln()
+
+    val llibre = biblioteca.cataleg.find { it.id.equals(idLlibre) }
 
     if (llibre == null) {
         println("Llibre no trobat.")
+        return
+    }
+
+    // Demana l'ID del
+    print("ID del usuari al que se li asigna: ")
+    val idUser = readln()
+
+    val user = biblioteca.lectors.find { it.id.equals(idUser) }
+
+    if (user == null) {
+        println("Usuari no trobat")
         return
     }
 
@@ -61,32 +105,33 @@ fun prestarLlibre(biblioteca: Biblioteca) {
         return
     }
 
-    print("Nom del lector: ")
-    val nomLector = readln()
-
-    val lector = biblioteca.lectors.find { it.nom.equals(nomLector, ignoreCase = true) }
-    if (lector == null) {
-        println("Lector no trobat.")
-        return
-    }
-
-    lector.prestarLlibre(llibre)
+    user.prestarLlibre(llibre)
     println("Llibre prestat correctament.")
 }
 
 fun retornarLlibre(biblioteca: Biblioteca) {
-    print("Títol del llibre: ")
-    val titol = readln()
+    print("ISBN del llibre: ")
+    val isbn = readln()
 
-    val llibre = biblioteca.cataleg.find { it.titol.equals(titol, ignoreCase = true) }
+    val llibre = biblioteca.cataleg.find { it.id.equals(isbn) }
 
     if (llibre == null || !llibre.prestat) {
         println("El llibre no està prestat.")
         return
     }
 
-    llibre.retornar()
-    println("Llibre retornat correctament.")
+    print("Id del usuari: ")
+    val idUsu = readln()
+
+    val usuari = biblioteca.lectors.find { it.id.equals(idUsu) }
+
+    if (usuari == null) {
+        println("L'usuari no s'ha trobat.")
+        return
+    }
+
+    usuari.retornarLlibre(llibre)
+    println("L'usuari ${usuari.nom} ha retornat el llibre correctament.")
 }
 
 fun cercarPerAutor(biblioteca: Biblioteca) {
@@ -106,14 +151,7 @@ fun cercarPerAutor(biblioteca: Biblioteca) {
 }
 
 
-
-
-
-
-
-
 fun main() {
-
     val biblioteca = Biblioteca()
     var opcio: Int
 

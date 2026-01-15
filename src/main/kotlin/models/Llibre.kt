@@ -4,6 +4,7 @@ package models
  * Representa un llibre del catàleg de la biblioteca.
  */
 class Llibre(
+    val id: String,
     val titol: String,
     val autor: String
 ) {
@@ -26,13 +27,13 @@ class Llibre(
      */
     fun info(): String {
         val estat = if (prestat) "PRESTAT" else "DISPONIBLE"
-        return "Llibre: \"$titol\", autor: $autor, estat: $estat"
+        return "Llibre: \"$titol\", autor: $autor, estat: $estat, isbn (id): $id"
     }
 
     /**
      * Marca el llibre com a prestat.
      */
-    fun prestar() {
+    fun prestar(): Unit {
         if (!prestat) {
             prestat = true
         }
@@ -41,7 +42,7 @@ class Llibre(
     /**
      * Marca el llibre com a retornat.
      */
-    fun retornar() {
+    fun retornar(): Unit {
         if (prestat) {
             prestat = false
         }
