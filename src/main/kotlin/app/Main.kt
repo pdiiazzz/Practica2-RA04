@@ -3,6 +3,7 @@ package app
 import core.Biblioteca
 import models.Llibre
 import models.Persona
+import utils.BibliotecaStorage
 import utils.Utils
 fun mostrarMenu() {
     println(
@@ -116,7 +117,7 @@ fun retornarLlibre(biblioteca: Biblioteca) {
     val llibre = biblioteca.cataleg.find { it.id.equals(isbn) }
 
     if (llibre == null || !llibre.prestat) {
-        println("El llibre no està prestat.")
+        println("El llibre no està disponible o prestat.")
         return
     }
 
@@ -150,9 +151,9 @@ fun cercarPerAutor(biblioteca: Biblioteca) {
     }
 }
 
-
 fun main() {
-    val biblioteca = Biblioteca()
+    val biblioteca = BibliotecaStorage.carregar()
+
     var opcio: Int
 
     do {
@@ -166,9 +167,10 @@ fun main() {
             4 -> retornarLlibre(biblioteca)
             5 -> biblioteca.llistarDisponibles()
             6 -> cercarPerAutor(biblioteca)
-            0 -> println("Sortint de l'aplicació...")
+            0 -> println("\nSORTINT...\nGuardant totes les dades de l'aplicació...")
             else -> println("Opció no vàlida.")
         }
-
     } while (opcio != 0)
+
+    BibliotecaStorage.guardar(biblioteca)
 }

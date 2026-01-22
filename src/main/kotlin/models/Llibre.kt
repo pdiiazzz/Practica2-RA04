@@ -6,9 +6,8 @@ package models
 class Llibre(
     val id: String,
     val titol: String,
-    val autor: String
+    val autor: String,
 ) {
-
     /**
      * Indica si el llibre està prestat o no.
      * El setter és privat: només la mateixa classe pot canviar aquest valor.
@@ -16,6 +15,9 @@ class Llibre(
     var prestat: Boolean = false
         private set
 
+    constructor(id: String, titol: String, autor: String, prestat: Boolean = false) : this(id, titol, autor){
+        this.prestat = prestat
+    }
     /**
      * Propietat calculada: un llibre està disponible quan NO està prestat.
      */
